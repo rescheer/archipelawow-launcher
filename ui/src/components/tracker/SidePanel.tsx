@@ -50,6 +50,8 @@ const bracketOf = (level: number) => Math.min(15, Math.max(0, Math.ceil(level / 
 const bracketName = (index: number) =>
 	slotData()?.logic?.regions[index] ??
 	`Levels ${String(Math.max(1, index * 5)).padStart(2, "0")}-${String((index + 1) * 5).padStart(2, "0")}`;
+/** The last level of a bracket, read from its name: a seed with a starting level has no regions below it to count from. */
+const bracketTop = (index: number) => Number(bracketName(index).split("-").pop());
 
 function Img(props: { src: string; class?: string }) {
 	return (
@@ -331,7 +333,7 @@ function SideChecks(props: { data: TrackerData; checks: Check[]; hideChecked: bo
 				/>
 			</Section>
 			<Section title="Levels" count={visible(group("levels")).length}>
-				<TileGrid name="levels" tiles={bracketTiles("levels", (bracket) => levelIcon((bracket + 1) * 5))} />
+				<TileGrid name="levels" tiles={bracketTiles("levels", (bracket) => levelIcon(bracketTop(bracket)))} />
 			</Section>
 			<Section title="Skills" count={visible(group("skills")).length}>
 				<TileGrid name="skills" tiles={skillTiles()} />
