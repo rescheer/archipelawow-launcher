@@ -126,6 +126,18 @@ def build_groups(module, type_hints: dict, Options) -> list:
     return result
 
 
+def class_min_level_caps(module, class_option) -> dict[str, int]:
+    """The lowest goal level cap each class that can't take every goal takes."""
+    if hasattr(module, "DEATH_KNIGHT_MIN_LEVEL_CAP"):
+        cap = module.DEATH_KNIGHT_MIN_LEVEL_CAP
+    # Releases before it only needed a cap above the death knight's starting level
+    elif hasattr(module, "DEATH_KNIGHT_START_LEVEL"):
+        cap = module.DEATH_KNIGHT_START_LEVEL + 1
+    else:
+        return {}
+    return {class_option.name_lookup[class_option.option_death_knight]: cap}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archipelago", required=True, type=Path, help="Archipelago checkout")
@@ -163,13 +175,9 @@ def main() -> None:
             [type_hints["character_race"].name_lookup[race], type_hints["character_class"].name_lookup[character_class]]
             for race, character_class in module.PLAYABLE_COMBINATIONS
         ],
-        # A starting level at or above the goal's level cap fails the generation, as does a class that starts at or above it
+        # A starting level at or above the goal's level cap fails the generation, as does a class that needs a higher cap
         "levelCaps": {goal.name_lookup[value]: cap for value, cap in goal.level_caps.items()},
-        "classStartLevels": (
-            {class_option.name_lookup[class_option.option_death_knight]: module.DEATH_KNIGHT_START_LEVEL}
-            if hasattr(module, "DEATH_KNIGHT_START_LEVEL")
-            else {}
-        ),
+        "classMinLevelCaps": class_min_level_caps(module, class_option),
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
