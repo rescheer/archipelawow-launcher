@@ -15,7 +15,8 @@ the layout and development commands.
 - `archipelawow` — the apworld. `scripts/dump-options-schema.py` turns its newest release's options
   (pre-releases included) into the schema the YAML editor renders; a new option type needs support
   there and in `OptionField.tsx`. It also reads the races and classes that go together
-  (`PLAYABLE_COMBINATIONS`) for Randomize and the editor's checks. It loads `options.py` alone, so
+  (`PLAYABLE_COMBINATIONS`), the goals' level caps (`Goal.level_caps`) and the death knight's starting
+  level (`DEATH_KNIGHT_START_LEVEL`) for Randomize and the editor's checks. It loads `options.py` alone, so
   that file can't import the rest of the world. The tracker reads its slot data (`fill_slot_data` in
   `world.py`), its rules included (`logic_export.py`): `ui/src/tracker/types.ts` holds the shape,
   change them together.

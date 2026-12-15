@@ -56,6 +56,10 @@ export interface OptionsSchema {
 	presets: Record<string, Record<string, unknown>>;
 	/** Every [race, class] pair a character can be created as. */
 	playableCombinations: string[][];
+	/** The level cap of each goal. */
+	levelCaps: Record<string, number>;
+	/** The level the classes created above level 1 start at, such as the death knight. */
+	classStartLevels: Record<string, number>;
 }
 
 export const schema = schemaJson as OptionsSchema;
@@ -174,8 +178,13 @@ export function randomizedDoc(doc: PlayerDoc): PlayerDoc {
 			: randomItem(option.choices).value;
 		values[option.key] = { kind: "weights", weights: { [key]: 50 } };
 	}
+	// Only what starts below the goal's level cap
+	const cap = schema.levelCaps[pickedKey(values.goal)!];
+	const startingLevel = randomItem(startingLevels().filter(([, level]) => level < cap));
+	values.starting_level = { kind: "weights", weights: { [startingLevel[0]]: 50 } };
 	// The class first, so that each is as likely whatever its number of races
-	const characterClass = randomItem([...new Set(schema.playableCombinations.map(([, cls]) => cls))]);
+	const classes = [...new Set(schema.playableCombinations.map(([, cls]) => cls))];
+	const characterClass = randomItem(classes.filter((cls) => classStartLevel(cls) < cap));
 	const [race] = randomItem(schema.playableCombinations.filter(([, cls]) => cls === characterClass));
 	values.character_race = { kind: "weights", weights: { [race]: 50 } };
 	values.character_class = { kind: "weights", weights: { [characterClass]: 50 } };
@@ -245,8 +254,37 @@ export function validate(doc: PlayerDoc): string[] {
 				? `Race and Class: ${withArticle(choiceLabel("character_race", races[0]), "A")} can't be ${withArticle(choiceLabel("character_class", classes[0]), "a")}.`
 				: "Race and Class: none of the races weighted can be any of the classes weighted.",
 		);
+	// The world fails on a goal rolled whose level cap isn't above the starting level rolled. A class that
+	// starts above level 1 is only rerolled out of when another class weighted starts below the cap.
+	const levels = Object.fromEntries(startingLevels());
+	const starts = weightedKeys(doc, "starting_level");
+	const goals = weightedKeys(doc, "goal").filter((goal) => schema.levelCaps[goal] !== undefined);
+	const capOf = (goal: string) => `the level cap of ${choiceLabel("goal", goal)} (${schema.levelCaps[goal]})`;
+	for (const goal of goals) {
+		const start = starts.find((key) => levels[key] >= schema.levelCaps[goal]);
+		if (start === undefined) continue;
+		problems.push(`Starting Level: ${choiceLabel("starting_level", start)} isn't below ${capOf(goal)}.`);
+		break;
+	}
+	const lowGoal = goals.find(
+		(goal) => classes.length > 0 && classes.every((cls) => classStartLevel(cls) >= schema.levelCaps[goal]),
+	);
+	if (lowGoal !== undefined)
+		problems.push(
+			classes.length === 1
+				? `Class: ${withArticle(choiceLabel("character_class", classes[0]), "A")} starts at level ${classStartLevel(classes[0])}, which isn't below ${capOf(lowGoal)}.`
+				: `Class: none of the classes weighted starts below ${capOf(lowGoal)}.`,
+		);
 	return problems;
 }
+
+/** Each starting level's key, with the level it is: the choice's number. */
+function startingLevels(): [string, number][] {
+	const option = allOptions.find((o) => o.key === "starting_level") as ChoiceOptionDef;
+	return option.choices.map((c) => [c.value, c.number!]);
+}
+
+const classStartLevel = (cls: string) => schema.classStartLevels[cls] ?? 1;
 
 const withArticle = (noun: string, article: "A" | "a") => `${article}${/^[aeiou]/i.test(noun) ? "n" : ""} ${noun}`;
 

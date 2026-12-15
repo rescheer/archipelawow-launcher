@@ -149,6 +149,7 @@ def main() -> None:
     options_type = dataclass_types[0]
     assert dataclasses.is_dataclass(options_type)
     type_hints = typing.get_type_hints(options_type)
+    goal, class_option = type_hints["goal"], type_hints["character_class"]
 
     schema = {
         "game": manifest["game"],
@@ -162,6 +163,13 @@ def main() -> None:
             [type_hints["character_race"].name_lookup[race], type_hints["character_class"].name_lookup[character_class]]
             for race, character_class in module.PLAYABLE_COMBINATIONS
         ],
+        # A starting level at or above the goal's level cap fails the generation, as does a class that starts at or above it
+        "levelCaps": {goal.name_lookup[value]: cap for value, cap in goal.level_caps.items()},
+        "classStartLevels": (
+            {class_option.name_lookup[class_option.option_death_knight]: module.DEATH_KNIGHT_START_LEVEL}
+            if hasattr(module, "DEATH_KNIGHT_START_LEVEL")
+            else {}
+        ),
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
