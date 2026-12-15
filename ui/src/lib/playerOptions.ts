@@ -260,7 +260,14 @@ export function validate(doc: PlayerDoc): string[] {
 	const starts = weightedKeys(doc, "starting_level");
 	const goals = weightedKeys(doc, "goal").filter((goal) => schema.levelCaps[goal] !== undefined);
 	const capOf = (goal: string) => `the level cap of ${choiceLabel("goal", goal)} (${schema.levelCaps[goal]})`;
-	for (const goal of goals) {
+	// A death knight playing its intro starts at 55 whatever the starting level, which is below every goal it can take
+	const intro = weightedKeys(doc, "play_death_knight_intro");
+	const startIgnored =
+		classes.length > 0 &&
+		classes.every((cls) => cls === "death_knight") &&
+		intro.length > 0 &&
+		intro.every((value) => value === "true");
+	for (const goal of startIgnored ? [] : goals) {
 		const start = starts.find((key) => levels[key] >= schema.levelCaps[goal]);
 		if (start === undefined) continue;
 		problems.push(`Starting Level: ${choiceLabel("starting_level", start)} isn't below ${capOf(goal)}.`);
