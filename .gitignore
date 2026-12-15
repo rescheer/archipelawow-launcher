@@ -3,6 +3,8 @@ bin/
 obj/
 .vs/
 *.user
+/publish/
+/releases/
 
 # UI
 node_modules/
