@@ -166,7 +166,8 @@ so does the build.
 
 The setup offers each archive of the latest
 [server release](https://github.com/r-o-b-o-t-o/archipelawow-repack/releases/latest) as a build:
-`ArchipelaWoW-Repack-<build>-<version>.zip`.
+`ArchipelaWoW-Repack-<build>-<version>.zip`. To install from a fork's releases instead, set
+`"repackRepository": "<owner>/archipelawow-repack"` in `launcher\settings.json`, with the launcher closed.
 
 ## 🛠️ Development
 

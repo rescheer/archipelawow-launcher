@@ -15,7 +15,9 @@ public sealed record RepackRelease(string Version, DateTimeOffset PublishedAt, I
 /// </summary>
 public sealed partial class RepackService(AppPaths paths, SettingsStore settings, ConfigService configs, HttpClient http)
 {
-    const string Repository = "r-o-b-o-t-o/archipelawow-repack";
+    const string DefaultRepository = "r-o-b-o-t-o/archipelawow-repack";
+
+    string Repository => settings.Current.RepackRepository is { Length: > 0 } repository ? repository : DefaultRepository;
 
     public const int MaxPath = 259;
 

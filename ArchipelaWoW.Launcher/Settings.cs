@@ -17,6 +17,8 @@ public sealed class LauncherSettings
     public string? WowClientPath { get; set; }
     /// <summary>The realmlist the downloaded game client plays on, the local realm when empty.</summary>
     public string? GameRealmlist { get; set; }
+    /// <summary>The GitHub repository (owner/name) the server installs from, r-o-b-o-t-o/archipelawow-repack when empty.</summary>
+    public string? RepackRepository { get; set; }
     /// <summary>The interface's zoom, which WebView2 would otherwise reset on every launch.</summary>
     public double ZoomFactor { get; set; } = 1;
     public TrackerSettings Tracker { get; set; } = new();
