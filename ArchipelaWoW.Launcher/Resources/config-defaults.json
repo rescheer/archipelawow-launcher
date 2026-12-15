@@ -36,7 +36,11 @@
     "AllowTwoSide.Interaction.Group": 1,
     "AllowTwoSide.Interaction.Guild": 1,
     "AllowTwoSide.Interaction.Auction": 1,
-    "Rate.Auction.Deposit": 0.1
+    "Rate.Auction.Deposit": 0.1,
+    // ArchipelaWoW offers death knights, which the core otherwise only creates once the account has a level 55
+    // character, and one per realm. 10 is a realm's character limit.
+    "CharacterCreating.MinLevelForHeroicCharacter": 0,
+    "HeroicCharactersPerRealm": 10
   },
   "dbimport.conf": {
     "LogsDir": "logs",
