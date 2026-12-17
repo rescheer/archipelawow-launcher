@@ -14,7 +14,7 @@ public sealed record ApWorldRelease(string Tag, bool Prerelease, DateTimeOffset 
 /// <summary>The ArchipelaWoW apworld in the custom worlds of the Archipelago launcher installed on this computer.</summary>
 public sealed partial class ApWorldService(HttpClient http)
 {
-    const string Repository = "r-o-b-o-t-o/archipelawow";
+    const string Repository = "rescheer/archipelawow";
     // The apworld's Python package, its top folder
     const string WorldModule = "worldofwarcraft";
 

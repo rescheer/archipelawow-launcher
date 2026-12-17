@@ -19,7 +19,7 @@ on:
 
 env:
   # The apworld whose player options the YAML editor offers, taken from its newest release, pre-releases included
-  APWORLD_REPOSITORY: r-o-b-o-t-o/archipelawow
+  APWORLD_REPOSITORY: rescheer/archipelawow
 
 permissions:
   contents: read

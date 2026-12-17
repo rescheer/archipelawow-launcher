@@ -90,7 +90,7 @@ jobs:
           $notes = @(
             "Run ``ArchipelaWoW.Launcher-win-Setup.exe``, or extract ``ArchipelaWoW.Launcher-win-Portable.zip`` close to the root of a drive (e.g. into ``C:\Games\ArchipelaWoW``) and start ``ArchipelaWoW Launcher.exe``. Then install the server from the launcher's setup."
             ''
-            "The player options editor follows apworld [$apworld](https://github.com/r-o-b-o-t-o/archipelawow/releases/tag/$apworld)."
+            "The player options editor follows apworld [$apworld](https://github.com/rescheer/archipelawow/releases/tag/$apworld)."
           )
           $notes | Set-Content release-notes.md
           # Marked as the latest explicitly: GitHub may rank the date tags of the releases from before the repack moved
