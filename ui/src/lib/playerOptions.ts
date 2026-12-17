@@ -181,7 +181,7 @@ export function randomizedDoc(doc: PlayerDoc): PlayerDoc {
 	// Only what starts below the goal's level cap
 	const cap = schema.levelCaps[pickedKey(values.goal)!];
 	const startingLevel = randomItem(startingLevels().filter(([, level]) => level < cap));
-	values.starting_level = { kind: "weights", weights: { [startingLevel[0]]: 50 } };
+	if (startingLevel) values.starting_level = { kind: "weights", weights: { [startingLevel[0]]: 50 } };
 	// The class first, so that each is as likely whatever its number of races
 	const classes = [...new Set(schema.playableCombinations.map(([, cls]) => cls))];
 	const characterClass = randomItem(classes.filter((cls) => classMinLevelCap(cls) <= cap));
@@ -287,8 +287,9 @@ export function validate(doc: PlayerDoc): string[] {
 
 /** Each starting level's key, with the level it is: the choice's number. */
 function startingLevels(): [string, number][] {
-	const option = allOptions.find((o) => o.key === "starting_level") as ChoiceOptionDef;
-	return option.choices.map((c) => [c.value, c.number!]);
+	// Missing from apworld releases before it
+	const option = allOptions.find((o) => o.key === "starting_level") as ChoiceOptionDef | undefined;
+	return option?.choices.map((c) => [c.value, c.number!]) ?? [];
 }
 
 const classMinLevelCap = (cls: string) => schema.classMinLevelCaps[cls] ?? 0;
